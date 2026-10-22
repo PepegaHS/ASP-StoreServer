@@ -16,13 +16,17 @@ using StoreServer.Services;
 // themselves do not open transactions and call SaveChangesAsync exactly once.
 var configuration = new ConfigurationBuilder()
     .AddJsonFile(Path.GetFullPath("StoreServer/appsettings.json"))
+    .AddUserSecrets("StoreServer-Jwt-Development")
     .AddEnvironmentVariables().Build();
+if (args.Contains("--security")) { await SecurityChecks.Run(configuration); return; }
 var options = new DbContextOptionsBuilder<WebStoreContext>()
     .UseSqlServer(configuration.GetConnectionString("con")).Options;
 await using var context = new CountingContext(options);
 await using var transaction = await context.Database.BeginTransactionAsync();
 var registrations = new ServiceCollection();
 registrations.AddLogging();
+registrations.AddSingleton<IConfiguration>(configuration);
+registrations.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<User>, Microsoft.AspNetCore.Identity.PasswordHasher<User>>();
 registrations.AddSingleton<WebStoreContext>(context);
 registrations.AddAutoMapper(cfg => { }, typeof(MappingProfile));
 foreach (var type in typeof(ProductService).Assembly.GetTypes()

@@ -11,6 +11,8 @@ public partial class User
 
     public string PasswordHash { get; set; } = null!;
 
+    public bool IsActive { get; set; } = true;
+
     public int IdRole { get; set; }
 
     public virtual Role Role { get; set; } = null!;

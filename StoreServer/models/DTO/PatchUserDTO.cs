@@ -1,7 +1,8 @@
-﻿namespace StoreServer.models.DTO
+namespace StoreServer.models.DTO
 {
     public class PatchUserDTO
     {
+        public bool? IsActive { get; set; }
         public string? Login { get; set; }
 
         public string? Password { get; set; }

@@ -175,7 +175,7 @@ public partial class WebStoreContext : DbContext
                 .HasMaxLength(40)
                 .HasColumnName("login");
             entity.Property(e => e.PasswordHash)
-                .HasMaxLength(256)
+                .HasMaxLength(500)
                 .HasColumnName("password_hash");
 
 
@@ -251,6 +251,7 @@ public partial class WebStoreContext : DbContext
                 .HasForeignKey(x => x.IdUser).OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<User>().Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
         OnModelCreatingPartial(modelBuilder);
     }
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using AutoMapper;
 using StoreServer.models;
 using StoreServer.models.DTO;
@@ -9,11 +10,13 @@ namespace StoreServer.Services
     {
         private readonly IUserRepository _repository;
         private readonly IMapper _mapper;
+        private readonly IPasswordHasher<User> _hasher;
 
-        public UserService(IUserRepository repository, IMapper mapper)
+        public UserService(IUserRepository repository, IMapper mapper, IPasswordHasher<User> hasher)
         {
             _repository = repository;
             _mapper = mapper;
+            _hasher = hasher;
         }
 
         public async Task<(List<UserDTO> Items, int TotalCount)> GetAllAsync(int page, int pageSize, CancellationToken ct)
@@ -38,7 +41,7 @@ namespace StoreServer.Services
         {
             await ValidateReferencesAsync(dto.IdRole, ct);
             var user = _mapper.Map<User>(dto);
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
+            user.PasswordHash = _hasher.HashPassword(user, dto.Password);
             await _repository.AddAsync(user, ct);
             await _repository.SaveChangesAsync(ct);
             user = await _repository.GetByIdAsync(user.IdUser, ct)
@@ -56,7 +59,7 @@ namespace StoreServer.Services
 
             await ValidateReferencesAsync(dto.IdRole, ct);
             _mapper.Map(dto, user);
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
+            user.PasswordHash = _hasher.HashPassword(user, dto.Password);
             _repository.Update(user);
             await _repository.SaveChangesAsync(ct);
             return _mapper.Map<UserDTO>(user);
@@ -71,13 +74,14 @@ namespace StoreServer.Services
             }
 
             await ValidateReferencesAsync(dto.IdRole, ct);
+            if (dto.IsActive.HasValue) user.IsActive = dto.IsActive.Value;
             if (dto.Login != null)
             {
                 user.Login = dto.Login;
             }
             if (dto.Password != null)
             {
-                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
+                user.PasswordHash = _hasher.HashPassword(user, dto.Password);
             }
             if (dto.IdRole.HasValue)
             {

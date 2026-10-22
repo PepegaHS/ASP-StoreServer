@@ -44,8 +44,10 @@ namespace StoreServer.Repositories
 
         public Task<User?> FindByLoginAsync(string login, CancellationToken ct)
         {
-            return _context.Users.FirstOrDefaultAsync(user => user.Login == login, ct);
+            return Query().FirstOrDefaultAsync(user => user.Login == login, ct);
         }
+
+        public Task<Role?> FindRoleAsync(string name, CancellationToken ct) => _context.Roles.FirstOrDefaultAsync(x => x.RoleName == name, ct);
 
         public async Task AddAsync(User user, CancellationToken ct)
         {

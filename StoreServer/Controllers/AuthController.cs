@@ -1,28 +1,23 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using StoreServer.models.DTO;
 using StoreServer.Services;
+namespace StoreServer.Controllers;
 
-namespace StoreServer.Controllers
+[ApiController, Route("api/auth"), AllowAnonymous]
+public class AuthController(IAuthService service) : ControllerBase
 {
-    public class AuthController : Controller
+    [HttpPost("register"), EnableRateLimiting("Login")]
+    public async Task<IActionResult> Register(RegisterDTO dto, CancellationToken ct)
     {
-        private readonly IAuthService _service;
-
-        public AuthController(IAuthService service)
-        {
-            _service = service;
-        }
-
-        [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDTO dto, CancellationToken cancellationToken = default)
-        {
-            var user = await _service.LoginAsync(dto, cancellationToken);
-            if (user == null)
-            {
-                return Unauthorized("Неверный логин или пароль");
-            }
-
-            return Ok(user);
-        }
+        try { return StatusCode(201, await service.RegisterAsync(dto, ct)); }
+        catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
+    }
+    [HttpPost("login"), HttpPost("/login"), EnableRateLimiting("Login")]
+    public async Task<IActionResult> Login(LoginDTO dto, CancellationToken ct)
+    {
+        var result = await service.LoginAsync(dto, ct);
+        return result == null ? Unauthorized(new { error = "Неверный логин или пароль либо учётная запись отключена." }) : Ok(result);
     }
 }

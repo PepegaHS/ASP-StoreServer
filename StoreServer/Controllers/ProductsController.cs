@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreServer.models.DTO;
 using StoreServer.Services;
 
 namespace StoreServer.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ProductsController : ControllerBase
@@ -42,6 +44,7 @@ namespace StoreServer.Controllers
             return Ok(item);
         }
 
+        [Authorize(Policy = "ManageProducts")]
         [HttpPost]
         public async Task<IActionResult> Create(CreateProductDTO dto, CancellationToken cancellationToken = default)
         {
@@ -56,6 +59,7 @@ namespace StoreServer.Controllers
             }
         }
 
+        [Authorize(Policy = "ManageProducts")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, UpdateProductDTO dto, CancellationToken cancellationToken = default)
         {
@@ -75,6 +79,7 @@ namespace StoreServer.Controllers
             }
         }
 
+        [Authorize(Policy = "ManageProducts")]
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch(int id, PatchProductDTO dto, CancellationToken cancellationToken = default)
         {
@@ -94,6 +99,7 @@ namespace StoreServer.Controllers
             }
         }
 
+        [Authorize(Policy = "ManageProducts")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken = default)
         {

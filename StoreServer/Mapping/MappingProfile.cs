@@ -97,6 +97,7 @@ namespace StoreServer.Mapping
             CreateMap<CreateUserDTO, User>()
                 .ForMember(dest => dest.IdUser, opt => opt.Ignore())
                 .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
+                .ForMember(dest => dest.IsActive, opt => opt.Ignore())
                 .ForMember(dest => dest.Role, opt => opt.Ignore())
                 .ForMember(dest => dest.Carts, opt => opt.Ignore())
                 .ForMember(dest => dest.Orders, opt => opt.Ignore())
@@ -105,6 +106,7 @@ namespace StoreServer.Mapping
             CreateMap<UpdateUserDTO, User>()
                 .ForMember(dest => dest.IdUser, opt => opt.Ignore())
                 .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
+                .ForMember(dest => dest.IsActive, opt => opt.Ignore())
                 .ForMember(dest => dest.Role, opt => opt.Ignore())
                 .ForMember(dest => dest.Carts, opt => opt.Ignore())
                 .ForMember(dest => dest.Orders, opt => opt.Ignore())
@@ -115,7 +117,10 @@ namespace StoreServer.Mapping
             CreateMap<Product, ProductSummaryDTO>();
             CreateMap<Cart, CartSummaryDTO>();
             CreateMap<Order, OrderSummaryDTO>();
-            CreateMap<User, LoginResponseDTO>();
+            CreateMap<User, LoginResponseDTO>()
+                .ForMember(x => x.AccessToken, o => o.Ignore())
+                .ForMember(x => x.ExpiresAt, o => o.Ignore())
+                .ForMember(x => x.Role, o => o.MapFrom(x => x.Role.RoleName));
             CreateMap<ProductReservation, ProductReservationDTO>();
             CreateMap<CreateProductReservationDTO, ProductReservation>()
                 .ForMember(dest => dest.IdProductReservation, opt => opt.Ignore())
