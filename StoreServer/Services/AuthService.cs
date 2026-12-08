@@ -9,28 +9,39 @@ public class AuthService(IUserRepository repository, IMapper mapper, IPasswordHa
 {
     public async Task<LoginResponseDTO> RegisterAsync(RegisterDTO dto, CancellationToken ct)
     {
-        if (await repository.FindByLoginAsync(dto.Login.Trim(), ct) != null) throw new InvalidOperationException("Этот логин уже занят.");
+        if (await repository.FindByLoginAsync(dto.Login.Trim(), ct) != null)
+            throw new InvalidOperationException("Этот логин уже занят.");
         var role = await repository.FindRoleAsync("User", ct) ?? throw new InvalidOperationException("Роль User не настроена в базе данных.");
         var user = new User { Login = dto.Login.Trim(), IdRole = role.IdRole, Role = role, IsActive = true };
         user.PasswordHash = hasher.HashPassword(user, dto.Password);
-        await repository.AddAsync(user, ct); await repository.SaveChangesAsync(ct);
+        await repository.AddAsync(user, ct);
+        await repository.SaveChangesAsync(ct);
         return Response(user);
     }
     public async Task<LoginResponseDTO?> LoginAsync(LoginDTO dto, CancellationToken ct)
     {
         var user = await repository.FindByLoginAsync(dto.Login.Trim(), ct);
-        if (user == null || !user.IsActive) return null;
-        // Compatibility with existing hashes: migrate only after a successful password check.
+        if (user == null || !user.IsActive)
+            return null;
+
         bool legacy = user.PasswordHash.StartsWith("$2");
         PasswordVerificationResult result;
         try
         {
             result = legacy ? (BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash) ? PasswordVerificationResult.SuccessRehashNeeded : PasswordVerificationResult.Failed)
-         : hasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+                : hasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
         }
-        catch (Exception ex) when (ex is FormatException or ArgumentException) { return null; }
-        if (result == PasswordVerificationResult.Failed) return null;
-        if (result == PasswordVerificationResult.SuccessRehashNeeded) { user.PasswordHash = hasher.HashPassword(user, dto.Password); await repository.SaveChangesAsync(ct); }
+        catch (Exception ex) when (ex is FormatException or ArgumentException)
+        {
+            return null;
+        }
+        if (result == PasswordVerificationResult.Failed)
+            return null;
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = hasher.HashPassword(user, dto.Password);
+            await repository.SaveChangesAsync(ct);
+        }
         return Response(user);
     }
     private LoginResponseDTO Response(User user)

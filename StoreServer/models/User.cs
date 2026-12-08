@@ -5,7 +5,10 @@ namespace StoreServer.models;
 
 public partial class User
 {
-    public int IdUser { get; set; }
+    public int IdUser
+    {
+        get; set;
+    }
 
     public string Login { get; set; } = null!;
 
@@ -13,7 +16,10 @@ public partial class User
 
     public bool IsActive { get; set; } = true;
 
-    public int IdRole { get; set; }
+    public int IdRole
+    {
+        get; set;
+    }
 
     public virtual Role Role { get; set; } = null!;
     public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();

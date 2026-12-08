@@ -4,15 +4,30 @@ namespace StoreServer.models.DTO
     public class PatchProductDTO
     {
 
-        public string? ProductName { get; set; }
+        public string? ProductName
+        {
+            get; set;
+        }
 
-        public string? ProductDescription { get; set; }
+        public string? ProductDescription
+        {
+            get; set;
+        }
 
-        public decimal? Price { get; set; }
+        public decimal? Price
+        {
+            get; set;
+        }
 
-        public int? IdCategory { get; set; }
+        public int? IdCategory
+        {
+            get; set;
+        }
 
         [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue)]
-        public int? AvailableQuantity { get; set; }
+        public int? AvailableQuantity
+        {
+            get; set;
+        }
     }
 }

@@ -4,13 +4,25 @@ namespace StoreServer.models.DTO
     {
         public string ProductName { get; set; } = null!;
 
-        public string? ProductDescription { get; set; }
+        public string? ProductDescription
+        {
+            get; set;
+        }
 
-        public decimal Price { get; set; }
+        public decimal Price
+        {
+            get; set;
+        }
 
-        public int IdCategory { get; set; }
+        public int IdCategory
+        {
+            get; set;
+        }
 
         [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue)]
-        public int AvailableQuantity { get; set; }
+        public int AvailableQuantity
+        {
+            get; set;
+        }
     }
 }

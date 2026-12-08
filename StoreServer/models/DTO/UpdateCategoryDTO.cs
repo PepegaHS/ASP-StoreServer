@@ -5,6 +5,9 @@
 
         public string CategoryName { get; set; } = null!;
 
-        public string? CategoryDescription { get; set; }
+        public string? CategoryDescription
+        {
+            get; set;
+        }
     }
 }

@@ -16,6 +16,47 @@ namespace StoreServer.Services
             _mapper = mapper;
         }
 
+        public async Task<OrderSummaryDTO?> CheckoutAsync(int userId, CheckoutRequest request, CancellationToken ct)
+        {
+            if (request.Items.Any(item => item is null))
+            {
+                throw new InvalidOperationException("В корзине есть пустая позиция.");
+            }
+
+            var ids = request.Items.Select(item => item.IdProduct).ToArray();
+            if (ids.Distinct().Count() != ids.Length)
+            {
+                throw new InvalidOperationException("Объедините одинаковые товары в одну позицию.");
+            }
+
+            var products = (await _repository.GetCheckoutProductsAsync(ids, ct))
+                .ToDictionary(product => product.IdProduct);
+            var order = new Order { IdUser = userId, OrderDate = DateTime.UtcNow, OrderStatus = "Оформлен" };
+            foreach (var line in request.Items)
+            {
+                if (!products.TryGetValue(line.IdProduct, out var product) ||
+                    product.Price != line.ExpectedPrice || product.AvailableQuantity < line.Quantity)
+                {
+                    return null;
+                }
+
+                order.Items.Add(new OrderItem
+                {
+                    IdProduct = product.IdProduct,
+                    Quantity = line.Quantity,
+                    PriceAtMoment = product.Price
+                });
+                order.TotalAmount += product.Price * line.Quantity;
+            }
+
+            if (order.TotalAmount > 9999999999.99m)
+            {
+                throw new InvalidOperationException("Сумма заказа превышает допустимую. Уменьшите количество товаров.");
+            }
+
+            return await _repository.PlaceOrderAsync(order, ct) ? _mapper.Map<OrderSummaryDTO>(order) : null;
+        }
+
         public async Task<(List<OrderDTO> Items, int TotalCount)> GetAllAsync(int page, int pageSize, CancellationToken ct)
         {
             if (page < 1 || pageSize < 1 || (long)(page - 1) * pageSize > int.MaxValue)

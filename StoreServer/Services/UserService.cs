@@ -74,7 +74,8 @@ namespace StoreServer.Services
             }
 
             await ValidateReferencesAsync(dto.IdRole, ct);
-            if (dto.IsActive.HasValue) user.IsActive = dto.IsActive.Value;
+            if (dto.IsActive.HasValue)
+                user.IsActive = dto.IsActive.Value;
             if (dto.Login != null)
             {
                 user.Login = dto.Login;

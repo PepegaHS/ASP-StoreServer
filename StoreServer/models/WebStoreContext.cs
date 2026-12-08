@@ -16,23 +16,50 @@ public partial class WebStoreContext : DbContext
     {
     }
 
-    public virtual DbSet<Cart> Carts { get; set; }
+    public virtual DbSet<Cart> Carts
+    {
+        get; set;
+    }
 
-    public virtual DbSet<CartItem> CartItems { get; set; }
+    public virtual DbSet<CartItem> CartItems
+    {
+        get; set;
+    }
 
-    public virtual DbSet<Category> Categories { get; set; }
+    public virtual DbSet<Category> Categories
+    {
+        get; set;
+    }
 
-    public virtual DbSet<Order> Orders { get; set; }
+    public virtual DbSet<Order> Orders
+    {
+        get; set;
+    }
 
-    public virtual DbSet<OrderItem> OrderItems { get; set; }
+    public virtual DbSet<OrderItem> OrderItems
+    {
+        get; set;
+    }
 
-    public virtual DbSet<Product> Products { get; set; }
+    public virtual DbSet<Product> Products
+    {
+        get; set;
+    }
 
-    public virtual DbSet<Role> Roles { get; set; }
+    public virtual DbSet<Role> Roles
+    {
+        get; set;
+    }
 
-    public virtual DbSet<User> Users { get; set; }
+    public virtual DbSet<User> Users
+    {
+        get; set;
+    }
 
-    public virtual DbSet<ProductReservation> ProductReservations { get; set; }
+    public virtual DbSet<ProductReservation> ProductReservations
+    {
+        get; set;
+    }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
@@ -58,7 +85,7 @@ public partial class WebStoreContext : DbContext
                 .HasColumnName("created_at");
             entity.Property(e => e.IdUser).HasColumnName("ID_user");
 
-            
+
         });
 
         modelBuilder.Entity<CartItem>(entity =>
@@ -74,7 +101,7 @@ public partial class WebStoreContext : DbContext
                 .HasDefaultValue(1)
                 .HasColumnName("quantity");
 
-            
+
         });
 
         modelBuilder.Entity<Category>(entity =>
@@ -110,7 +137,7 @@ public partial class WebStoreContext : DbContext
                 .HasColumnType("decimal(12, 2)")
                 .HasColumnName("total_amount");
 
-            
+
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
@@ -127,7 +154,7 @@ public partial class WebStoreContext : DbContext
                 .HasColumnName("price_at_moment");
             entity.Property(e => e.Quantity).HasColumnName("quantity");
 
-            
+
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -148,7 +175,7 @@ public partial class WebStoreContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("product_name");
 
-            
+
         });
 
         modelBuilder.Entity<Role>(entity =>

@@ -1,3 +1,8 @@
+using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.OpenApi.Models;
+using StoreServer.Controllers;
+using StoreServer.Swagger;
 using StoreServer.Security;
 using StoreServer.Mapping;
 using StoreServer.Repositories;
@@ -17,11 +22,77 @@ namespace StoreServer
 
             // Add services to the container.
             builder.Services.AddControllers();
+            builder.Services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new ApiVersion(1, 0);
+                options.AssumeDefaultVersionWhenUnspecified = false;
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new QueryStringApiVersionReader("api-version");
+            })
+            .AddMvc()
+            .AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'VVV";
+                options.SubstituteApiVersionInUrl = false;
+            });
             builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
                 options.InvalidModelStateResponseFactory = context => new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(
-                    new { error = "Некорректные данные запроса. Проверьте обязательные поля, длину строк и диапазон чисел." }));
+                    new
+                    {
+                        error = "Некорректные данные запроса. Проверьте обязательные поля, длину строк и диапазон чисел."
+                    }));
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("all", new OpenApiInfo
+                {
+                    Title = "StoreServer API — выбор версии в методе",
+                    Version = "all",
+                    Description = "Для товаров выберите api-version 1.0 или 2.0 в параметрах операции."
+                });
+                options.DocInclusionPredicate((documentName, description) => documentName == "all");
+                options.ResolveConflictingActions(descriptions =>
+                {
+                    var candidates = descriptions.ToArray();
+                    var actions = candidates
+                        .Select(description => description.ActionDescriptor as ControllerActionDescriptor)
+                        .ToArray();
+                    var methods = actions.Select(action => action?.MethodInfo).Distinct().ToArray();
+                    bool isSameAction = methods.Length == 1 && methods[0] != null;
+                    bool isProductsGetVersions = candidates.All(description =>
+                            description.HttpMethod == "GET" &&
+                            string.Equals(description.RelativePath, "api/Products", StringComparison.OrdinalIgnoreCase)) &&
+                        actions.All(action => action?.ControllerTypeInfo.AsType() == typeof(ProductsController) &&
+                            (action.ActionName == nameof(ProductsController.GetAll) ||
+                             action.ActionName == nameof(ProductsController.GetAllV2))) &&
+                        methods.Length == 2;
+
+                    if (isProductsGetVersions)
+                    {
+                        return candidates.First(description =>
+                            ((ControllerActionDescriptor)description.ActionDescriptor).ActionName ==
+                            nameof(ProductsController.GetAll));
+                    }
+
+                    if (isSameAction)
+                    {
+                        return candidates[0];
+                    }
+
+                    throw new InvalidOperationException(
+                        "Swagger: неожиданный конфликт маршрутов: " +
+                        string.Join(", ", candidates.Select(description => description.ActionDescriptor.DisplayName)));
+                });
+                options.OperationFilter<ApiVersionDropdownOperationFilter>();
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "Вставьте access-токен"
+                });
+                options.OperationFilter<SwaggerAuthorizationFilter>();
+            });
             builder.Services.AddDbContext<StoreServer.models.WebStoreContext>(opt =>
                 opt.UseSqlServer(builder.Configuration.GetConnectionString("con")));
 
@@ -83,24 +154,37 @@ namespace StoreServer
                 return;
             }
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/swagger/all/swagger.json", "StoreServer API — все версии");
+                });
             }
 
-            if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
+            if (!app.Environment.IsDevelopment())
+                app.UseHttpsRedirection();
             app.UseRouting();
             app.UseCors("Frontend");
-            app.Use(async (context, next) => {
-                try { await next(); }
+            app.Use(async (context, next) =>
+            {
+                try
+                {
+                    await next();
+                }
                 catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { }
-                catch (Exception ex) {
+                catch (Exception ex)
+                {
                     app.Logger.LogError(ex, "Ошибка обработки запроса");
-                    if (context.Response.HasStarted) throw;
-                    context.Response.Clear(); context.Response.StatusCode = 503;
-                    await context.Response.WriteAsJsonAsync(new { error = "Сервис временно недоступен. Проверьте подключение к базе данных или повторите позже." });
+                    if (context.Response.HasStarted)
+                        throw;
+                    context.Response.Clear();
+                    context.Response.StatusCode = 503;
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        error = "Сервис временно недоступен. Проверьте подключение к базе данных или повторите позже."
+                    });
                 }
             });
             app.UseAuthentication();

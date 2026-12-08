@@ -12,6 +12,33 @@ namespace StoreServer.Repositories
             _context = context;
         }
 
+        public Task<List<Product>> GetCheckoutProductsAsync(int[] ids, CancellationToken ct)
+        {
+            return _context.Products.AsNoTracking().Where(product => ids.Contains(product.IdProduct)).ToListAsync(ct);
+        }
+
+        public async Task<bool> PlaceOrderAsync(Order order, CancellationToken ct)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+            foreach (var line in order.Items.OrderBy(item => item.IdProduct))
+            {
+                var affected = await _context.Products
+                    .Where(product => product.IdProduct == line.IdProduct &&
+                        product.Price == line.PriceAtMoment && product.AvailableQuantity >= line.Quantity)
+                    .ExecuteUpdateAsync(update => update.SetProperty(
+                        product => product.AvailableQuantity, product => product.AvailableQuantity - line.Quantity), ct);
+                if (affected == 0)
+                {
+                    return false;
+                }
+            }
+
+            await AddAsync(order, ct);
+            await SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            return true;
+        }
+
         private IQueryable<Order> Query()
         {
             return _context.Orders

@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreServer.models.DTO;
@@ -5,8 +6,9 @@ using StoreServer.Services;
 
 namespace StoreServer.Controllers
 {
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize]
     [Route("api/[controller]")]
+    [ApiVersionNeutral]
     [ApiController]
     public class CategoriesController : ControllerBase
     {
@@ -17,6 +19,7 @@ namespace StoreServer.Controllers
             _service = service;
         }
 
+        [Authorize(Policy = "ManageProducts")]
         [HttpGet]
         public async Task<IActionResult> GetAllCategories(int page = 1, int pageSize = 10, CancellationToken cancellationToken = default)
         {
@@ -28,10 +31,14 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategoryById(int id, CancellationToken cancellationToken = default)
         {
@@ -44,20 +51,28 @@ namespace StoreServer.Controllers
             return Ok(item);
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpPost]
         public async Task<IActionResult> CreateCategory(CreateCategoryDTO dto, CancellationToken cancellationToken = default)
         {
             try
             {
                 var item = await _service.CreateAsync(dto, cancellationToken);
-                return CreatedAtAction(nameof(GetCategoryById), new { id = item.IdCategory }, item);
+                return CreatedAtAction(nameof(GetCategoryById), new
+                {
+                    id = item.IdCategory
+                }, item);
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateCategory(int id, UpdateCategoryDTO dto, CancellationToken cancellationToken = default)
         {
@@ -73,10 +88,14 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpPatch("{id}")]
         public async Task<IActionResult> PatchCategory(int id, PatchCategoryDTO dto, CancellationToken cancellationToken = default)
         {
@@ -92,10 +111,14 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(int id, CancellationToken cancellationToken = default)
         {
@@ -111,7 +134,10 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
     }

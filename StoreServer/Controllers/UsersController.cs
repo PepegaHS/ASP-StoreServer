@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreServer.models.DTO;
@@ -7,6 +8,7 @@ namespace StoreServer.Controllers
 {
     [Authorize(Policy = "AdminOnly")]
     [Route("api/[controller]")]
+    [ApiVersionNeutral]
     [ApiController]
     public class UsersController : ControllerBase
     {
@@ -28,7 +30,10 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
@@ -50,11 +55,17 @@ namespace StoreServer.Controllers
             try
             {
                 var item = await _service.CreateAsync(dto, cancellationToken);
-                return CreatedAtAction(nameof(GetById), new { id = item.IdUser }, item);
+                return CreatedAtAction(nameof(GetById), new
+                {
+                    id = item.IdUser
+                }, item);
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
@@ -73,7 +84,10 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
@@ -92,7 +106,10 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
 
@@ -111,7 +128,10 @@ namespace StoreServer.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return BadRequest(new
+                {
+                    error = ex.Message
+                });
             }
         }
     }
